@@ -1,0 +1,41 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment / secrets
+.env
+.env.local
+.env.*.local
+
+# Claude local settings (may contain tokens/paths)
+.claude/
+.superpowers/
+
+# Dependencies
+node_modules/
+.pytest_cache/
+
+# Build output
+dist/
+build/
+mta_archives/*.mtar
+.coverage*
+
+# docsify / MTA build artifacts
+gen/
+docsify-workshop-content.zip
+*.zip
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local SQL
+db.sqlite

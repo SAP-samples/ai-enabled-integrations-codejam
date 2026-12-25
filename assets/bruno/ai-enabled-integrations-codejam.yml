@@ -1,0 +1,526 @@
+opencollection: 1.0.0
+info:
+  name: ai-enabled-integrations-codejam
+config:
+  proxy:
+    inherit: true
+    config:
+      protocol: http
+      hostname: ''
+      port: ''
+      auth:
+        username: ''
+        password: ''
+      bypassProxy: ''
+  environments:
+    - name: ai-integrations-codejam
+      color: '#346AB2'
+      variables:
+        - name: intsuite-auth-server
+          value: https://xt-3c669s4ssu2r-k1r6jfi-mulrf1c2.authentication.eu20.hana.ondemand.com
+        - name: int-suite-instance
+          value: https://5z-03kngncmulry-qz2qoh-wke91sv4aaayfs6f1ye0aw2pz4f8kz5r.a.integration.cloud.sap
+        - name: AICORE.token-url
+          value: https://djd9o-guyu5h8-bzx9l9w4.authentication.eu10.hana.ondemand.com/oauth/token
+        - name: DH.token-url
+          value: https://xt-3c669s4ssu2r-k1r6jfi-mulrf1c2.authentication.eu20.hana.ondemand.com/oauth/token
+        - name: user-number
+          value: '003'
+        - name: mcp_access_token
+          value: ''
+        - name: SCL.username
+          secret: true
+        - name: SCL.password
+          secret: true
+        - name: AICORE.client-id
+          secret: true
+        - name: AICORE.client-secret
+          secret: true
+        - name: DH.key
+          secret: true
+        - name: DH.secret
+          secret: true
+        - name: S4HC.username
+          secret: true
+        - name: S4HC.password
+          secret: true
+items:
+  - info:
+      name: ai-core
+      type: folder
+      seq: 4
+    request:
+      auth: inherit
+    items:
+      - info:
+          name: Invoke orchestration by ID
+          type: http
+          seq: 1
+        http:
+          method: post
+          url: https://api.ai.prod.eu-central-1.aws.ml.hana.ondemand.com/v2/inference/deployments/d5fff12d09582538/v2/completion
+          headers:
+            - name: AI-Resource-Group
+              value: codejam-genai
+            - name: Accept
+              value: application/json
+            - name: Content-Type
+              value: application/json
+          body:
+            type: json
+            data: |-
+              {
+                  "config_ref": {
+                      "id": "c42690ac-e8d8-45d4-bac7-0cb58afe532d"
+                  },
+                  "placeholder_values": {
+                      "input": "I have a problem with my coffee machine - LaPavoni. It is producing bad espressos and need help URGENTLY. The machine is located in the Madrid office. "
+                  }
+              }
+          auth:
+            type: oauth2
+            flow: client_credentials
+            accessTokenUrl: '{{AICORE.token-url}}'
+            refreshTokenUrl: ''
+            credentials:
+              clientId: '{{AICORE.client-id}}'
+              clientSecret: '{{AICORE.client-secret}}'
+              placement: body
+            scope: ''
+            tokenConfig:
+              id: credentials
+              placement:
+                header: Bearer
+            settings:
+              autoFetchToken: true
+              autoRefreshToken: false
+        settings:
+          encodeUrl: false
+          timeout: 0
+          followRedirects: true
+          maxRedirects: 5
+          forwardAuthorizationHeader: true
+      - info:
+          name: Invoke orchestration by scenario name version
+          type: http
+          seq: 2
+        http:
+          method: post
+          url: https://api.ai.prod.eu-central-1.aws.ml.hana.ondemand.com/v2/inference/deployments/d5fff12d09582538/v2/completion
+          headers:
+            - name: AI-Resource-Group
+              value: codejam-genai
+            - name: Accept
+              value: application/json
+            - name: Content-Type
+              value: application/json
+          body:
+            type: json
+            data: |-
+              {
+                "config_ref": {
+                  "scenario": "orchestration",
+                  "name": "AI_Integrations_CustomerSupportRequest_Configuration",
+                  "version": "0.0.2"
+                },
+                "placeholder_values": {
+                  "input": "Hi customer support from Altura, We have a La Marzocco Micra in the Plaza Pablo Picasso office in Madrid 28020, which is not extracting coffee as it should. Can you please send a technician to check the machine. Also, we are running out of filters for the MoccaMaster that we have in the Castellana 85 office. Can you please send us a couple of boxes so that we have plenty of filters. Thank you, Antonio Maradiaga"
+                }
+              }
+          auth:
+            type: oauth2
+            flow: client_credentials
+            accessTokenUrl: '{{AICORE.token-url}}'
+            refreshTokenUrl: ''
+            credentials:
+              clientId: '{{AICORE.client-id}}'
+              clientSecret: '{{AICORE.client-secret}}'
+              placement: body
+            scope: ''
+            tokenConfig:
+              id: credentials
+              placement:
+                header: Bearer
+            settings:
+              autoFetchToken: true
+              autoRefreshToken: false
+        settings:
+          encodeUrl: false
+          timeout: 0
+          followRedirects: true
+          maxRedirects: 5
+          forwardAuthorizationHeader: true
+  - info:
+      name: altura-customer-service
+      type: folder
+      seq: 3
+    request:
+      auth: inherit
+    items:
+      - info:
+          name: Create CustomerRequest - After LLM processing
+          type: http
+          seq: 1
+        http:
+          method: POST
+          url: https://altura-cs-srv.cfapps.eu20-002.hana.ondemand.com/customer-requests/CustomerRequests
+          body:
+            type: json
+            data: |-
+              {
+                  "customer_id": "ai-integrations-004",
+                  "contact_name": "Daniel Wroblewski",
+                  "contact_email": "daniel.wroblewski@sap.com",
+                  "country": "PT",
+                  "tasks": [
+                      {
+                          "equipment": [
+                              {
+                                  "name": "La Marzocco Micra"
+                              }
+                          ],
+                          "address": "Beachfront Office, 10th floor",
+                          "country": "ES",
+                          "postal_code": "28020",
+                          "relevance": 10
+                      },
+                      {
+                          "equipment": [
+                              {
+                                  "name": "MoccaMaster"
+                              }
+                          ],
+                          "address": "100 Birch St, City Center Office",
+                          "country": null,
+                          "postal_code": null,
+                          "relevance": 6
+                      }
+                  ],
+                  "relevance": 8,
+                  "request_original": "Hi customer support from Altura, We have a La Marzocco Micra in the Beachfront Office, 10th floor, 28020, which is not importing the milk properly. Can you please send a technician to check the machine. Also, we are running out of chocolate for the hot chocolate MoccaMaster that we have in the city center office, 100 Birch St. Can you please send us a couple of boxes so that we have? Thank you, Daniel Wroblewski",
+                  "request_summary": "Customer Daniel Wroblewski reports two issues: (1) A La Marzocco Micra at the Beachfront Office (10th floor, 28020) is not frothing milk properly and requires a technician visit. (2) A request for chocolate supplies for a MoccaMaster hot chocolate machine at their city center office at 100 Birch St.",
+                  "urgency": "Medium"
+              }
+          auth: inherit
+        settings:
+          encodeUrl: true
+          timeout: 0
+          followRedirects: true
+          maxRedirects: 5
+          forwardAuthorizationHeader: true
+      - info:
+          name: CustomerRequests
+          type: http
+          seq: 2
+        http:
+          method: GET
+          url: https://altura-cs-srv.cfapps.eu20-002.hana.ondemand.com/customer-requests/CustomerRequests
+          auth: inherit
+        settings:
+          encodeUrl: true
+          timeout: 0
+          followRedirects: true
+          maxRedirects: 5
+          forwardAuthorizationHeader: true
+  - info:
+      name: mcp-servers
+      type: folder
+      seq: 1
+    request:
+      auth: inherit
+    items:
+      - info:
+          name: ServiceLocator
+          type: folder
+          seq: 2
+        request:
+          auth: inherit
+        items:
+          - info:
+              name: MCP - List tools
+              type: http
+              seq: 1
+            http:
+              method: POST
+              url: '{{int-suite-instance}}/service-locator-mcp-{{user-number}}'
+              body:
+                type: json
+                data: |-
+                  {
+                    "jsonrpc": "2.0",
+                    "id": "{{$randomUUID}}",
+                    "method": "tools/list",
+                    "params": {}
+                  }
+              auth:
+                type: bearer
+                token: '{{mcp_access_token}}'
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: true
+          - info:
+              name: MCP - get_ServiceCenters
+              type: http
+              seq: 2
+            http:
+              method: POST
+              url: '{{int-suite-instance}}/service-locator-mcp-{{user-number}}'
+              body:
+                type: json
+                data: |-
+                  {
+                    "jsonrpc": "2.0",
+                    "id": "{{$randomUUID}}",
+                    "method": "tools/call",
+                    "params": {
+                      "name": "get_ServiceCenters",
+                      "arguments": {}
+                    }
+                  }
+              auth:
+                type: bearer
+                token: '{{mcp_access_token}}'
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: true
+          - info:
+              name: MCP - post_getNearestServiceCenter
+              type: http
+              seq: 2
+            http:
+              method: POST
+              url: '{{int-suite-instance}}/service-locator-mcp-{{user-number}}'
+              body:
+                type: json
+                data: |-
+                  {
+                    "jsonrpc": "2.0",
+                    "id": "{{$randomUUID}}",
+                    "method": "tools/call",
+                    "params": {
+                      "name": "post_getNearestServiceCenter",
+                      "arguments": {
+                        "requestBody": {
+                          "address": "Bengaluru"
+                        }
+                      }
+                    }
+                  }
+              auth:
+                type: bearer
+                token: '{{mcp_access_token}}'
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: true
+          - info:
+              name: OAuth Token
+              type: http
+              seq: 1
+            http:
+              method: POST
+              url: '{{intsuite-auth-server}}/oauth/token?grant_type=client_credentials'
+              params:
+                - name: grant_type
+                  value: client_credentials
+                  type: query
+              auth:
+                type: basic
+                username: '{{DH.key}}'
+                password: '{{DH.secret}}'
+            runtime:
+              scripts:
+                - type: after-response
+                  code: |-
+                    const access_token = res.getBody().access_token;
+                    bru.setEnvVar("mcp_access_token", access_token, { persist: true });
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: true
+          - info:
+              name: OAuth protected resource
+              type: http
+              seq: 1
+            http:
+              method: GET
+              url: '{{int-suite-instance}}/service-locator-mcp-{{user-number}}/.well-known/oauth-protected-resource'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: true
+      - info:
+          name: s4hc
+          type: folder
+          seq: 1
+        request:
+          auth: inherit
+        items:
+          - info:
+              name: MCP get_A_BusinessPartner_BusinessPartner
+              type: http
+              seq: 4
+            http:
+              method: POST
+              url: '{{int-suite-instance}}/BusinessPartnerA2X'
+              body:
+                type: json
+                data: |-
+                  {
+                    "jsonrpc": "2.0",
+                      "id": "{{$randomUUID}}",
+                    "method": "tools/call",
+                    "params": {
+                      "name": "get_A_BusinessPartner_BusinessPartner",
+                      "arguments": {
+                        "BusinessPartner": "9980000000"
+                      }
+                    }
+                  }
+              auth:
+                type: bearer
+                token: '{{mcp_access_token}}'
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: true
+          - info:
+              name: MCP get_tools_list
+              type: http
+              seq: 5
+            http:
+              method: POST
+              url: '{{int-suite-instance}}/BusinessPartnerA2X'
+              body:
+                type: json
+                data: |-
+                  {
+                    "jsonrpc": "2.0",
+                      "id": "{{$randomUUID}}",
+                    "method": "tools/list",
+                    "params": {}
+                  }
+              auth:
+                type: bearer
+                token: '{{mcp_access_token}}'
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: true
+  - info:
+      name: s4hc
+      type: folder
+      seq: 2
+    request:
+      auth: inherit
+    items:
+      - info:
+          name: Get Business Partner by ID
+          type: http
+          seq: 1
+        http:
+          method: GET
+          url: https://my436406-api.s4hana.cloud.sap/sap/opu/odata/sap/API_BUSINESS_PARTNER/A_BusinessPartner('9980000000')
+          auth:
+            type: basic
+            username: '{{S4HC.username}}'
+            password: '{{S4HC.password}}'
+        settings:
+          encodeUrl: true
+          timeout: 0
+          followRedirects: true
+          maxRedirects: 5
+          forwardAuthorizationHeader: true
+      - info:
+          name: Get Business Partner by SearchTerm1
+          type: http
+          seq: 2
+        http:
+          method: GET
+          url: https://my436406-api.s4hana.cloud.sap/sap/opu/odata/sap/API_BUSINESS_PARTNER/A_BusinessPartner?$filter=SearchTerm1 eq 'AI-INTEGRATIONS-{{user-number}}'
+          params:
+            - name: $filter
+              value: SearchTerm1 eq 'AI-INTEGRATIONS-{{user-number}}'
+              type: query
+          auth:
+            type: basic
+            username: '{{S4HC.username}}'
+            password: '{{S4HC.password}}'
+        settings:
+          encodeUrl: true
+          timeout: 0
+          followRedirects: true
+          maxRedirects: 5
+          forwardAuthorizationHeader: true
+  - info:
+      name: service-center-locator
+      type: folder
+      seq: 5
+    request:
+      auth: inherit
+    items:
+      - info:
+          name: Nearest Service Center
+          type: http
+          seq: 1
+        http:
+          method: POST
+          url: https://altura-service-locator.cfapps.eu20-002.hana.ondemand.com/service-locator/getNearestServiceCenter
+          body:
+            type: json
+            data: |-
+              {
+                "address": "Madrid"
+              }
+          auth:
+            type: basic
+            username: '{{SCL.username}}'
+            password: '{{SCL.password}}'
+        settings:
+          encodeUrl: true
+          timeout: 0
+          followRedirects: true
+          maxRedirects: 5
+          forwardAuthorizationHeader: true
+      - info:
+          name: Service Centers
+          type: http
+          seq: 7
+        http:
+          method: GET
+          url: https://altura-service-locator.cfapps.eu20-002.hana.ondemand.com/service-locator/ServiceCenters
+          auth:
+            type: basic
+            username: '{{SCL.username}}'
+            password: '{{SCL.password}}'
+        settings:
+          encodeUrl: true
+          timeout: 0
+          followRedirects: true
+          maxRedirects: 5
+          forwardAuthorizationHeader: true
+bundled: true
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git
+    exportedAt: '2026-09-10T14:43:15.886Z'
+    exportedUsing: Bruno
